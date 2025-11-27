@@ -34,6 +34,16 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  useSidebar
+} from '@/components/ui/sidebar'
 
 // Sample Data Types
 interface Pipeline {
@@ -294,80 +304,108 @@ function DashboardScreen({ onNavigate, onRefresh, isRefreshing, onTrigger }: { o
   const runningCount = samplePipelines.filter(p => p.status === 'running').length
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-100">Pipeline Dashboard</h1>
-        <Button
-          className="bg-blue-600 hover:bg-blue-700"
-          onClick={onRefresh}
-          disabled={isRefreshing}
-        >
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Pipeline Dashboard</h1>
+          <p className="text-muted-foreground mt-2">Monitor and manage CI/CD pipelines across all repositories</p>
+        </div>
+        <Button onClick={onRefresh} disabled={isRefreshing} size="lg">
           <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-          {isRefreshing ? 'Refreshing...' : 'Refresh Pipelines'}
+          {isRefreshing ? 'Refreshing...' : 'Refresh'}
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-gray-800 border-gray-700">
-          <CardContent className="pt-6">
-            <div className="text-3xl font-bold text-gray-100">{samplePipelines.length}</div>
-            <p className="text-gray-400 text-sm mt-1">Total Pipelines</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total Pipelines</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">{samplePipelines.length}</div>
+            <p className="text-xs text-muted-foreground mt-1">repositories monitored</p>
           </CardContent>
         </Card>
-        <Card className="bg-green-900 border-green-700">
-          <CardContent className="pt-6">
-            <div className="text-3xl font-bold text-green-200">{successCount}</div>
-            <p className="text-green-400 text-sm mt-1">Successful</p>
+
+        <Card className="border-emerald-200 dark:border-emerald-800">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-emerald-700 dark:text-emerald-300">Successful</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">{successCount}</div>
+            <p className="text-xs text-muted-foreground mt-1">passing pipelines</p>
           </CardContent>
         </Card>
-        <Card className="bg-red-900 border-red-700">
-          <CardContent className="pt-6">
-            <div className="text-3xl font-bold text-red-200">{failureCount}</div>
-            <p className="text-red-400 text-sm mt-1">Failed</p>
+
+        <Card className="border-red-200 dark:border-red-800">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-red-700 dark:text-red-300">Failed</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-red-600 dark:text-red-400">{failureCount}</div>
+            <p className="text-xs text-muted-foreground mt-1">require attention</p>
           </CardContent>
         </Card>
-        <Card className="bg-amber-900 border-amber-700">
-          <CardContent className="pt-6">
-            <div className="text-3xl font-bold text-amber-200">{runningCount}</div>
-            <p className="text-amber-400 text-sm mt-1">Running</p>
+
+        <Card className="border-amber-200 dark:border-amber-800">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-amber-700 dark:text-amber-300">Running</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-amber-600 dark:text-amber-400">{runningCount}</div>
+            <p className="text-xs text-muted-foreground mt-1">in progress</p>
           </CardContent>
         </Card>
       </div>
 
-      <div className="flex gap-2 items-center">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-3 w-4 h-4 text-gray-500" />
-          <Input
-            placeholder="Search repositories..."
-            className="pl-10 bg-gray-700 border-gray-600 text-gray-100"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-40 bg-gray-700 border-gray-600 text-gray-100">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="bg-gray-700 border-gray-600">
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="success">Success</SelectItem>
-            <SelectItem value="failure">Failure</SelectItem>
-            <SelectItem value="running">Running</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Pipelines</CardTitle>
+          <CardDescription>Search and filter repositories by status</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex gap-2 items-center">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Search repositories..."
+                className="pl-10"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="success">Success</SelectItem>
+                <SelectItem value="failure">Failure</SelectItem>
+                <SelectItem value="running">Running</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredPipelines.map(pipeline => (
-          <RepositoryCard
-            key={pipeline.id}
-            pipeline={pipeline}
-            onViewDetails={() => onNavigate('details', { pipeline })}
-            onTrigger={() => onTrigger(pipeline)}
-          />
-        ))}
-      </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredPipelines.map(pipeline => (
+              <RepositoryCard
+                key={pipeline.id}
+                pipeline={pipeline}
+                onViewDetails={() => onNavigate('details', { pipeline })}
+                onTrigger={() => onTrigger(pipeline)}
+              />
+            ))}
+          </div>
+
+          {filteredPipelines.length === 0 && (
+            <div className="text-center py-8">
+              <p className="text-muted-foreground">No pipelines found</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }
@@ -381,20 +419,26 @@ function PipelineDetailsScreen({ pipeline, onNavigate }: { pipeline: Pipeline; o
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-gray-400">
+      <div className="flex items-center gap-2 text-muted-foreground text-sm">
         <LayoutDashboard className="w-4 h-4" />
-        <button onClick={() => onNavigate('dashboard')} className="hover:text-gray-300">Dashboard</button>
-        <ChevronRight className="w-4 h-4" />
-        <span className="text-gray-300">{pipeline.repository}</span>
+        <button onClick={() => onNavigate('dashboard')} className="hover:text-foreground transition-colors">
+          Dashboard
+        </button>
+        <ChevronRight className="w-3.5 h-3.5" />
+        <span className="text-foreground font-medium">{pipeline.repository}</span>
       </div>
 
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-100">{pipeline.repository}</h1>
-          <p className="text-gray-400 mt-2">{pipeline.lastCommit}</p>
+          <h1 className="text-3xl font-bold tracking-tight">{pipeline.repository}</h1>
+          <p className="text-muted-foreground mt-2">{pipeline.lastCommit}</p>
+          <div className="flex items-center gap-3 mt-4">
+            <StatusBadge status={pipeline.status} />
+            <span className="text-sm text-muted-foreground">{pipeline.lastRun}</span>
+          </div>
         </div>
         <div className="flex gap-2">
-          <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => onNavigate('trigger')}>
+          <Button onClick={() => onNavigate('trigger')}>
             <Play className="w-4 h-4 mr-2" />
             Trigger New Run
           </Button>
@@ -405,8 +449,8 @@ function PipelineDetailsScreen({ pipeline, onNavigate }: { pipeline: Pipeline; o
         </div>
       </div>
 
-      <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-        <TabsList className="bg-gray-700 border-gray-600">
+      <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-4">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="runs">Runs</TabsTrigger>
           <TabsTrigger value="logs">Logs</TabsTrigger>
@@ -415,87 +459,93 @@ function PipelineDetailsScreen({ pipeline, onNavigate }: { pipeline: Pipeline; o
 
         <TabsContent value="overview" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="bg-gray-800 border-gray-700">
+            <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm text-gray-400">Current Status</CardTitle>
+                <CardTitle className="text-sm text-muted-foreground">Current Status</CardTitle>
               </CardHeader>
               <CardContent>
                 <StatusBadge status={pipeline.status} />
               </CardContent>
             </Card>
-            <Card className="bg-gray-800 border-gray-700">
+            <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm text-gray-400">Success Rate</CardTitle>
+                <CardTitle className="text-sm text-muted-foreground">Success Rate</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-green-400">{successRate}%</div>
-                <div className="bg-gray-700 h-1 rounded-full mt-2">
-                  <div className="bg-green-500 h-full rounded-full" style={{ width: `${successRate}%` }} />
+                <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{successRate}%</div>
+                <div className="h-1.5 bg-secondary rounded-full mt-2 overflow-hidden">
+                  <div
+                    className="h-full bg-emerald-500 dark:bg-emerald-600 rounded-full transition-all duration-300"
+                    style={{ width: `${successRate}%` }}
+                  />
                 </div>
               </CardContent>
             </Card>
-            <Card className="bg-gray-800 border-gray-700">
+            <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm text-gray-400">Last Run</CardTitle>
+                <CardTitle className="text-sm text-muted-foreground">Last Run</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-lg text-gray-300">{pipeline.lastRun}</div>
-                <div className="text-xs text-gray-500 mt-1">{pipeline.duration}</div>
+                <div className="text-lg font-semibold">{pipeline.lastRun}</div>
+                <div className="text-xs text-muted-foreground mt-1">{pipeline.duration}</div>
               </CardContent>
             </Card>
           </div>
 
-          <Card className="bg-gray-800 border-gray-700">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-gray-100">Commit Information</CardTitle>
+              <CardTitle>Commit Information</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-3">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-400">Author:</span>
-                <span className="text-gray-300">{pipeline.commitAuthor}</span>
+                <span className="text-muted-foreground">Author:</span>
+                <span className="font-medium">{pipeline.commitAuthor}</span>
               </div>
+              <Separator />
               <div className="flex justify-between text-sm">
-                <span className="text-gray-400">Message:</span>
-                <span className="text-gray-300">{pipeline.lastCommit}</span>
+                <span className="text-muted-foreground">Message:</span>
+                <span className="font-medium">{pipeline.lastCommit}</span>
               </div>
+              <Separator />
               <div className="flex justify-between text-sm">
-                <span className="text-gray-400">Branch:</span>
-                <span className="text-gray-300">{pipeline.branch}</span>
+                <span className="text-muted-foreground">Branch:</span>
+                <span className="font-medium">{pipeline.branch}</span>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="runs" className="space-y-4">
-          <Card className="bg-gray-800 border-gray-700">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-gray-100">Pipeline Runs</CardTitle>
+              <CardTitle>Pipeline Runs</CardTitle>
+              <CardDescription>Recent execution history</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="border-b border-gray-700">
-                    <tr>
-                      <th className="text-left py-2 px-2 text-gray-400 font-medium">Run ID</th>
-                      <th className="text-left py-2 px-2 text-gray-400 font-medium">Commit</th>
-                      <th className="text-left py-2 px-2 text-gray-400 font-medium">User</th>
-                      <th className="text-left py-2 px-2 text-gray-400 font-medium">Duration</th>
-                      <th className="text-left py-2 px-2 text-gray-400 font-medium">Status</th>
-                      <th className="text-left py-2 px-2 text-gray-400 font-medium">Time</th>
-                      <th className="text-left py-2 px-2 text-gray-400 font-medium">Action</th>
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-3 px-3 text-muted-foreground font-medium">ID</th>
+                      <th className="text-left py-3 px-3 text-muted-foreground font-medium">Commit</th>
+                      <th className="text-left py-3 px-3 text-muted-foreground font-medium">User</th>
+                      <th className="text-left py-3 px-3 text-muted-foreground font-medium">Duration</th>
+                      <th className="text-left py-3 px-3 text-muted-foreground font-medium">Status</th>
+                      <th className="text-left py-3 px-3 text-muted-foreground font-medium">Time</th>
+                      <th className="text-left py-3 px-3 text-muted-foreground font-medium">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-700">
+                  <tbody className="divide-y">
                     {sampleRuns.map(run => (
-                      <tr key={run.id} className="hover:bg-gray-700 transition-colors">
-                        <td className="py-2 px-2 text-gray-300">#{run.id}</td>
-                        <td className="py-2 px-2 text-gray-400 font-mono text-xs">{run.commitHash}</td>
-                        <td className="py-2 px-2 text-gray-400">{run.user.split('@')[0]}</td>
-                        <td className="py-2 px-2 text-gray-300">{run.duration}</td>
-                        <td className="py-2 px-2"><StatusBadge status={run.status} /></td>
-                        <td className="py-2 px-2 text-gray-400 text-xs">{run.timestamp}</td>
-                        <td className="py-2 px-2">
-                          <button className="text-blue-400 hover:text-blue-300 text-xs">View Logs</button>
+                      <tr key={run.id} className="hover:bg-muted/50 transition-colors">
+                        <td className="py-3 px-3">#{run.id}</td>
+                        <td className="py-3 px-3 font-mono text-xs text-muted-foreground">{run.commitHash}</td>
+                        <td className="py-3 px-3 text-sm">{run.user.split('@')[0]}</td>
+                        <td className="py-3 px-3">{run.duration}</td>
+                        <td className="py-3 px-3"><StatusBadge status={run.status} /></td>
+                        <td className="py-3 px-3 text-xs text-muted-foreground">{run.timestamp}</td>
+                        <td className="py-3 px-3">
+                          <button className="text-primary hover:underline text-xs font-medium">View Logs</button>
                         </td>
                       </tr>
                     ))}
@@ -507,34 +557,35 @@ function PipelineDetailsScreen({ pipeline, onNavigate }: { pipeline: Pipeline; o
         </TabsContent>
 
         <TabsContent value="logs" className="space-y-4">
-          <Card className="bg-gray-800 border-gray-700">
-            <CardHeader>
-              <CardTitle className="text-gray-100 flex items-center justify-between">
-                <span>Execution Logs - Latest Run</span>
-                <button
-                  onClick={() => setExpandedLog(!expandedLog)}
-                  className="text-gray-400 hover:text-gray-300"
-                >
-                  <ChevronDown className={`w-4 h-4 transition-transform ${expandedLog ? 'rotate-180' : ''}`} />
-                </button>
-              </CardTitle>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+              <div>
+                <CardTitle>Execution Logs</CardTitle>
+                <CardDescription>Latest pipeline run output</CardDescription>
+              </div>
+              <button
+                onClick={() => setExpandedLog(!expandedLog)}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <ChevronDown className={`w-4 h-4 transition-transform ${expandedLog ? 'rotate-180' : ''}`} />
+              </button>
             </CardHeader>
             {expandedLog && (
               <CardContent>
-                <div className="bg-gray-900 p-4 rounded font-mono text-xs text-gray-300 max-h-96 overflow-y-auto space-y-1">
-                  <div className="text-gray-500">Starting pipeline execution...</div>
+                <div className="bg-muted p-4 rounded-lg font-mono text-xs text-foreground max-h-96 overflow-y-auto space-y-1 border">
+                  <div className="text-muted-foreground">Starting pipeline execution...</div>
                   <div>Installing dependencies: npm install</div>
                   <div>Successfully installed 245 packages</div>
                   <div>Running linter: eslint src/</div>
-                  <div className="text-yellow-400">Warning: unused variable 'logger' in src/utils/helpers.ts:24</div>
+                  <div className="text-amber-600 dark:text-amber-400">Warning: unused variable 'logger' in src/utils/helpers.ts:24</div>
                   <div>Running tests: jest</div>
                   <div>Test suites: 12 passed, 0 failed</div>
                   <div>Coverage: 87.5%</div>
                   <div>Building application: next build</div>
-                  <div className="text-red-400">Error: TypeScript compilation failed</div>
-                  <div className="text-red-400">src/components/Form.tsx:145 - Property 'value' does not exist on type 'Event'</div>
-                  <div className="text-red-400">Build failed with 1 error</div>
-                  <div className="text-red-500">Pipeline execution FAILED</div>
+                  <div className="text-red-600 dark:text-red-400">Error: TypeScript compilation failed</div>
+                  <div className="text-red-600 dark:text-red-400">src/components/Form.tsx:145 - Property 'value' does not exist on type 'Event'</div>
+                  <div className="text-red-600 dark:text-red-400">Build failed with 1 error</div>
+                  <div className="text-red-600 dark:text-red-400 font-bold">Pipeline execution FAILED</div>
                 </div>
               </CardContent>
             )}
@@ -542,15 +593,14 @@ function PipelineDetailsScreen({ pipeline, onNavigate }: { pipeline: Pipeline; o
         </TabsContent>
 
         <TabsContent value="config" className="space-y-4">
-          <Card className="bg-gray-800 border-gray-700">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-gray-100">Pipeline Configuration</CardTitle>
+              <CardTitle>Pipeline Configuration</CardTitle>
+              <CardDescription>Workflow configuration (.github/workflows/main.yml)</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <p className="text-sm text-gray-400 mb-2">Workflow File (.github/workflows/main.yml)</p>
-                <div className="bg-gray-900 p-3 rounded font-mono text-xs text-gray-300 overflow-x-auto">
-                  <pre>{`name: CI/CD Pipeline
+            <CardContent>
+              <div className="bg-muted p-4 rounded-lg font-mono text-xs text-foreground overflow-x-auto border">
+                <pre className="whitespace-pre-wrap break-words">{`name: CI/CD Pipeline
 on:
   push:
     branches: [main, develop]
@@ -568,7 +618,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: npm run build`}</pre>
-                </div>
               </div>
             </CardContent>
           </Card>
@@ -594,30 +643,30 @@ function DeploymentsScreen({ onNavigate }: { onNavigate: (screen: string) => voi
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-gray-100">Deployments</h1>
-        <p className="text-gray-400 mt-2">Manage and control deployments across environments</p>
+        <h1 className="text-3xl font-bold tracking-tight">Deployments</h1>
+        <p className="text-muted-foreground mt-2">Manage and control deployments across environments</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1">
-          <Card className="bg-gray-800 border-gray-700">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-gray-100">Select Environment</CardTitle>
+              <CardTitle className="text-base">Select Environment</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-2">
               {['staging', 'production'].map(env => (
                 <button
                   key={env}
                   onClick={() => setSelectedEnv(env)}
-                  className={`w-full p-3 rounded text-left transition-colors ${
+                  className={`w-full p-3 rounded-lg text-left transition-all ${
                     selectedEnv === env
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-secondary hover:bg-secondary/80'
                   }`}
                 >
-                  <div className="capitalize font-medium">{env}</div>
+                  <div className="capitalize font-semibold text-sm">{env}</div>
                   <div className="text-xs mt-1 opacity-75">
                     Current: v{currentEnv.version.substring(1)}
                   </div>
@@ -628,38 +677,41 @@ function DeploymentsScreen({ onNavigate }: { onNavigate: (screen: string) => voi
         </div>
 
         <div className="lg:col-span-2 space-y-4">
-          <Card className="bg-gray-800 border-gray-700">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-gray-100">Current Deployment</CardTitle>
+              <CardTitle>Current Deployment</CardTitle>
+              <CardDescription>{selectedEnv} environment</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-gray-400 text-sm">Version</p>
-                  <p className="text-2xl font-bold text-gray-100 mt-1">{currentEnv.version}</p>
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Version</p>
+                  <p className="text-2xl font-bold">{currentEnv.version}</p>
                 </div>
-                <div>
-                  <p className="text-gray-400 text-sm">Status</p>
-                  <div className="mt-1"><StatusBadge status={currentEnv.status} /></div>
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</p>
+                  <StatusBadge status={currentEnv.status} />
                 </div>
-                <div>
-                  <p className="text-gray-400 text-sm">Deployer</p>
-                  <p className="text-gray-300 text-sm mt-1">{currentEnv.deployer.split('@')[0]}</p>
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Deployer</p>
+                  <p className="text-sm">{currentEnv.deployer.split('@')[0]}</p>
                 </div>
-                <div>
-                  <p className="text-gray-400 text-sm">Deployed</p>
-                  <p className="text-gray-300 text-sm mt-1">{currentEnv.timestamp}</p>
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Deployed</p>
+                  <p className="text-sm">{currentEnv.timestamp}</p>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-gray-700 space-y-3">
+              <Separator />
+
+              <div className="space-y-3">
                 <div>
-                  <label className="text-sm text-gray-400">Select Branch</label>
+                  <label className="text-sm font-medium">Select Branch</label>
                   <Select defaultValue="main">
-                    <SelectTrigger className="mt-2 bg-gray-700 border-gray-600">
+                    <SelectTrigger className="mt-2">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-gray-700 border-gray-600">
+                    <SelectContent>
                       <SelectItem value="main">main</SelectItem>
                       <SelectItem value="develop">develop</SelectItem>
                       <SelectItem value="staging">staging</SelectItem>
@@ -669,46 +721,52 @@ function DeploymentsScreen({ onNavigate }: { onNavigate: (screen: string) => voi
 
                 <div className="flex gap-2 pt-2">
                   <Button
-                    className="flex-1 bg-green-600 hover:bg-green-700"
+                    className="flex-1"
                     onClick={handleDeploy}
                     disabled={isDeploying}
                   >
-                    <Play className="w-4 h-4 mr-2" />
+                    {isDeploying && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    {!isDeploying && <Play className="w-4 h-4 mr-2" />}
                     {isDeploying ? 'Deploying...' : `Deploy to ${selectedEnv}`}
                   </Button>
                   <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="outline" className="text-orange-400 border-orange-600 hover:bg-orange-950">
-                        Rollback
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent className="bg-gray-800 border-gray-700">
-                      <AlertDialogHeader>
-                        <AlertDialogTitle className="text-gray-100">Rollback Deployment</AlertDialogTitle>
-                        <AlertDialogDescription className="text-gray-400">
-                          Roll back to the previous version? This action cannot be undone immediately.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogCancel className="bg-gray-700 text-gray-100 hover:bg-gray-600">Cancel</AlertDialogCancel>
-                      <AlertDialogAction className="bg-red-600 hover:bg-red-700">Rollback</AlertDialogAction>
-                    </AlertDialogContent>
+                    <AlertDialog open={false}>
+                      <div>
+                        <Button variant="destructive" size="sm" onClick={() => {}}>
+                          Rollback
+                        </Button>
+                      </div>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Rollback Deployment</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Roll back {selectedEnv} to the previous version? This action cannot be undone immediately.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <div className="flex gap-2 justify-end">
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction>Rollback</AlertDialogAction>
+                        </div>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </AlertDialog>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gray-800 border-gray-700">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-gray-100">Deployment History</CardTitle>
+              <CardTitle>Deployment History</CardTitle>
+              <CardDescription>Recent deployments</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {(selectedEnv === 'staging' ? stagingDeployments : prodDeployments).map(deployment => (
-                  <div key={deployment.id} className="flex items-center justify-between p-3 bg-gray-700 rounded">
+                  <div key={deployment.id} className="flex items-center justify-between p-3 bg-secondary rounded-lg hover:bg-secondary/80 transition-colors">
                     <div>
-                      <p className="text-gray-200 font-medium">{deployment.version}</p>
-                      <p className="text-xs text-gray-400 mt-1">by {deployment.deployer.split('@')[0]} - {deployment.timestamp}</p>
+                      <p className="font-medium">{deployment.version}</p>
+                      <p className="text-xs text-muted-foreground mt-1">by {deployment.deployer.split('@')[0]} • {deployment.timestamp}</p>
                     </div>
                     <StatusBadge status={deployment.status} />
                   </div>
@@ -727,14 +785,17 @@ function PipelineHistoryScreen() {
   const [timeRange, setTimeRange] = useState('7d')
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-100">Pipeline History</h1>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Pipeline History</h1>
+          <p className="text-muted-foreground mt-2">Historical trends and performance metrics</p>
+        </div>
         <Select value={timeRange} onValueChange={setTimeRange}>
-          <SelectTrigger className="w-40 bg-gray-700 border-gray-600">
+          <SelectTrigger className="w-40">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="bg-gray-700 border-gray-600">
+          <SelectContent>
             <SelectItem value="7d">Last 7 Days</SelectItem>
             <SelectItem value="30d">Last 30 Days</SelectItem>
             <SelectItem value="90d">Last 90 Days</SelectItem>
@@ -743,75 +804,80 @@ function PipelineHistoryScreen() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="bg-gray-800 border-gray-700">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-gray-100">Success Rate Trend</CardTitle>
+            <CardTitle>Success Rate Trend</CardTitle>
+            <CardDescription>Pipeline success percentage over time</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-32 flex items-end justify-between gap-2">
               {[85, 88, 86, 90, 92, 88, 91].map((rate, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center">
                   <div
-                    className="w-full bg-gradient-to-t from-green-500 to-green-600 rounded-t"
+                    className="w-full bg-gradient-to-t from-emerald-500 to-emerald-600 dark:from-emerald-600 dark:to-emerald-500 rounded-t transition-all duration-300"
                     style={{ height: `${(rate / 100) * 120}px` }}
                   />
-                  <span className="text-xs text-gray-500 mt-2">{i + 1}d</span>
+                  <span className="text-xs text-muted-foreground mt-2">D{i + 1}</span>
                 </div>
               ))}
             </div>
-            <p className="text-sm text-gray-400 mt-4">Average: 88.6%</p>
+            <p className="text-sm text-muted-foreground mt-4">Average: 88.6%</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-gray-800 border-gray-700">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-gray-100">Execution Time Trend</CardTitle>
+            <CardTitle>Execution Time Trend</CardTitle>
+            <CardDescription>Average pipeline duration over time</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-32 flex items-end justify-between gap-2">
               {[3.5, 3.2, 3.8, 3.1, 3.6, 3.3, 3.4].map((time, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center">
                   <div
-                    className="w-full bg-gradient-to-t from-blue-500 to-blue-600 rounded-t"
+                    className="w-full bg-gradient-to-t from-blue-500 to-blue-600 dark:from-blue-600 dark:to-blue-500 rounded-t transition-all duration-300"
                     style={{ height: `${(time / 4) * 120}px` }}
                   />
-                  <span className="text-xs text-gray-500 mt-2">{i + 1}d</span>
+                  <span className="text-xs text-muted-foreground mt-2">D{i + 1}</span>
                 </div>
               ))}
             </div>
-            <p className="text-sm text-gray-400 mt-4">Average: 3.4 minutes</p>
+            <p className="text-sm text-muted-foreground mt-4">Average: 3.4 min</p>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="bg-gray-800 border-gray-700">
-        <CardHeader className="flex items-center justify-between">
-          <CardTitle className="text-gray-100">All Pipeline Runs</CardTitle>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+          <div>
+            <CardTitle>All Pipeline Runs</CardTitle>
+            <CardDescription>Complete execution history</CardDescription>
+          </div>
           <Button variant="outline" size="sm">
             <Download className="w-4 h-4 mr-2" />
-            Export CSV
+            Export
           </Button>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-gray-700">
-                <tr>
-                  <th className="text-left py-2 px-2 text-gray-400 font-medium">Repository</th>
-                  <th className="text-left py-2 px-2 text-gray-400 font-medium">Branch</th>
-                  <th className="text-left py-2 px-2 text-gray-400 font-medium">Status</th>
-                  <th className="text-left py-2 px-2 text-gray-400 font-medium">Duration</th>
-                  <th className="text-left py-2 px-2 text-gray-400 font-medium">Date</th>
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-3 px-3 text-muted-foreground font-medium">Repository</th>
+                  <th className="text-left py-3 px-3 text-muted-foreground font-medium">Branch</th>
+                  <th className="text-left py-3 px-3 text-muted-foreground font-medium">Status</th>
+                  <th className="text-left py-3 px-3 text-muted-foreground font-medium">Duration</th>
+                  <th className="text-left py-3 px-3 text-muted-foreground font-medium">Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-700">
+              <tbody className="divide-y">
                 {sampleRuns.map((run, i) => (
-                  <tr key={run.id} className="hover:bg-gray-700 transition-colors">
-                    <td className="py-2 px-2 text-gray-300">{samplePipelines[i % samplePipelines.length].repository}</td>
-                    <td className="py-2 px-2 text-gray-400">{run.branch}</td>
-                    <td className="py-2 px-2"><StatusBadge status={run.status} /></td>
-                    <td className="py-2 px-2 text-gray-300">{run.duration}</td>
-                    <td className="py-2 px-2 text-gray-400 text-xs">{run.timestamp}</td>
+                  <tr key={run.id} className="hover:bg-muted/50 transition-colors">
+                    <td className="py-3 px-3 font-medium">{samplePipelines[i % samplePipelines.length].repository}</td>
+                    <td className="py-3 px-3">{run.branch}</td>
+                    <td className="py-3 px-3"><StatusBadge status={run.status} /></td>
+                    <td className="py-3 px-3">{run.duration}</td>
+                    <td className="py-3 px-3 text-xs text-muted-foreground">{run.timestamp}</td>
                   </tr>
                 ))}
               </tbody>
@@ -837,10 +903,10 @@ function TriggerPipelineDialog({ pipeline, isOpen, onOpenChange }: { pipeline: P
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-gray-800 border-gray-700">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-gray-100">Trigger Pipeline</DialogTitle>
-          <DialogDescription className="text-gray-400">
+          <DialogTitle>Trigger Pipeline</DialogTitle>
+          <DialogDescription>
             {pipeline ? `Trigger a new run for ${pipeline.repository}` : 'Select a pipeline to trigger'}
           </DialogDescription>
         </DialogHeader>
@@ -848,17 +914,17 @@ function TriggerPipelineDialog({ pipeline, isOpen, onOpenChange }: { pipeline: P
         {pipeline && (
           <div className="space-y-4 py-4">
             <div>
-              <label className="text-sm text-gray-400">Repository</label>
-              <div className="mt-2 p-3 bg-gray-700 rounded text-gray-300">{pipeline.repository}</div>
+              <label className="text-sm font-medium">Repository</label>
+              <div className="mt-2 p-3 bg-secondary rounded-lg text-sm">{pipeline.repository}</div>
             </div>
 
             <div>
-              <label className="text-sm text-gray-400">Branch</label>
+              <label className="text-sm font-medium">Branch</label>
               <Select value={branch} onValueChange={setBranch}>
-                <SelectTrigger className="mt-2 bg-gray-700 border-gray-600">
+                <SelectTrigger className="mt-2">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-gray-700 border-gray-600">
+                <SelectContent>
                   <SelectItem value="main">main</SelectItem>
                   <SelectItem value="develop">develop</SelectItem>
                   <SelectItem value="staging">staging</SelectItem>
@@ -866,17 +932,18 @@ function TriggerPipelineDialog({ pipeline, isOpen, onOpenChange }: { pipeline: P
               </Select>
             </div>
 
-            <div className="bg-blue-900 border border-blue-700 p-3 rounded text-sm text-blue-200">
+            <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 p-3 rounded-lg text-sm text-blue-900 dark:text-blue-300">
               This will trigger a new pipeline run on the selected branch.
             </div>
 
             <div className="flex gap-2 pt-4">
               <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
               <Button
-                className="flex-1 bg-green-600 hover:bg-green-700"
+                className="flex-1"
                 onClick={handleTrigger}
                 disabled={isTriggering}
               >
+                {isTriggering && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 {isTriggering ? 'Triggering...' : 'Trigger Pipeline'}
               </Button>
             </div>
@@ -887,11 +954,84 @@ function TriggerPipelineDialog({ pipeline, isOpen, onOpenChange }: { pipeline: P
   )
 }
 
+// Sidebar Navigation Component
+function SidebarNav({ currentScreen, onNavigate }: { currentScreen: string; onNavigate: (screen: string) => void }) {
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'deployments', label: 'Deployments', icon: Zap },
+    { id: 'history', label: 'Pipeline History', icon: History }
+  ]
+
+  return (
+    <Sidebar>
+      <SidebarHeader>
+        <div className="flex items-center justify-between px-2">
+          <h2 className="font-bold text-lg">CI/CD Pipeline</h2>
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
+          {navItems.map(item => {
+            const Icon = item.icon
+            return (
+              <SidebarMenuItem key={item.id}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={currentScreen === item.id}
+                  onClick={() => onNavigate(item.id)}
+                  className="cursor-pointer"
+                >
+                  <button className="w-full justify-start">
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </button>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )
+          })}
+        </SidebarMenu>
+      </SidebarContent>
+    </Sidebar>
+  )
+}
+
+// Header Component
+function AppHeader({ notificationCount }: { notificationCount: number }) {
+  return (
+    <div className="border-b bg-card">
+      <div className="flex items-center justify-between px-6 py-4">
+        <h1 className="text-xl font-bold tracking-tight">CI/CD Pipeline Manager</h1>
+        <div className="flex items-center gap-2">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button className="relative p-2 hover:bg-secondary rounded-lg transition-colors">
+                  <Bell className="w-5 h-5" />
+                  {notificationCount > 0 && (
+                    <span className="absolute top-1 right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">
+                      {notificationCount}
+                    </span>
+                  )}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>You have {notificationCount} notification{notificationCount !== 1 ? 's' : ''}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          <Button variant="ghost" size="icon">
+            <LogOut className="w-5 h-5" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // Main App Component
 export default function HomePage() {
   const [currentScreen, setCurrentScreen] = useState('dashboard')
   const [screenData, setScreenData] = useState<any>(null)
-  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [triggerDialogOpen, setTriggerDialogOpen] = useState(false)
   const [notificationCount, setNotificationCount] = useState(2)
@@ -913,104 +1053,45 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100">
-      <div className="flex h-screen">
-        {/* Sidebar */}
-        <div className={`${sidebarOpen ? 'w-64' : 'w-20'} bg-gray-800 border-r border-gray-700 transition-all duration-300 flex flex-col`}>
-          <div className="p-4 border-b border-gray-700 flex items-center justify-between">
-            {sidebarOpen && <h2 className="font-bold text-lg text-blue-400">CI/CD Pipeline</h2>}
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-1 hover:bg-gray-700 rounded"
-            >
-              {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
+    <SidebarProvider>
+      <div className="flex h-screen w-full">
+        <SidebarNav currentScreen={currentScreen} onNavigate={handleNavigate} />
 
-          <nav className="flex-1 p-4 space-y-2">
-            {[
-              { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-              { id: 'deployments', label: 'Deployments', icon: Zap },
-              { id: 'history', label: 'Pipeline History', icon: History }
-            ].map(item => {
-              const Icon = item.icon
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavigate(item.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-2 rounded transition-colors ${
-                    currentScreen === item.id
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-400 hover:bg-gray-700 hover:text-gray-200'
-                  }`}
-                >
-                  <Icon className="w-5 h-5 flex-shrink-0" />
-                  {sidebarOpen && <span>{item.label}</span>}
-                </button>
-              )
-            })}
-          </nav>
-
-          {sidebarOpen && (
-            <div className="p-4 border-t border-gray-700 text-xs text-gray-500">
-              <p>Build v2.1.3</p>
-              <p>Last updated 5m ago</p>
-            </div>
-          )}
-        </div>
-
-        {/* Main Content */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Header */}
-          <div className="bg-gray-800 border-b border-gray-700 p-4 flex items-center justify-between">
-            <h1 className="text-xl font-bold text-gray-100">CI/CD Pipeline Manager</h1>
-            <div className="flex items-center gap-4">
-              <button className="relative p-2 hover:bg-gray-700 rounded">
-                <Bell className="w-5 h-5 text-gray-400" />
-                {notificationCount > 0 && (
-                  <span className="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                    {notificationCount}
-                  </span>
-                )}
-              </button>
-              <button className="p-2 hover:bg-gray-700 rounded" title="Logout">
-                <LogOut className="w-5 h-5 text-gray-400" />
-              </button>
-            </div>
-          </div>
+          <AppHeader notificationCount={notificationCount} />
 
-          {/* Screen Content */}
-          <div className="flex-1 overflow-y-auto p-6">
-            {currentScreen === 'dashboard' && (
-              <DashboardScreen
-                onNavigate={handleNavigate}
-                onRefresh={handleRefresh}
-                isRefreshing={isRefreshing}
-                onTrigger={handleTrigger}
-              />
-            )}
-            {currentScreen === 'details' && screenData && (
-              <PipelineDetailsScreen
-                pipeline={screenData.pipeline}
-                onNavigate={handleNavigate}
-              />
-            )}
-            {currentScreen === 'deployments' && (
-              <DeploymentsScreen onNavigate={handleNavigate} />
-            )}
-            {currentScreen === 'history' && (
-              <PipelineHistoryScreen />
-            )}
+          <div className="flex-1 overflow-y-auto">
+            <main className="p-6">
+              {currentScreen === 'dashboard' && (
+                <DashboardScreen
+                  onNavigate={handleNavigate}
+                  onRefresh={handleRefresh}
+                  isRefreshing={isRefreshing}
+                  onTrigger={handleTrigger}
+                />
+              )}
+              {currentScreen === 'details' && screenData && (
+                <PipelineDetailsScreen
+                  pipeline={screenData.pipeline}
+                  onNavigate={handleNavigate}
+                />
+              )}
+              {currentScreen === 'deployments' && (
+                <DeploymentsScreen onNavigate={handleNavigate} />
+              )}
+              {currentScreen === 'history' && (
+                <PipelineHistoryScreen />
+              )}
+            </main>
           </div>
         </div>
       </div>
 
-      {/* Trigger Pipeline Dialog */}
       <TriggerPipelineDialog
         pipeline={screenData?.pipeline || null}
         isOpen={triggerDialogOpen}
         onOpenChange={setTriggerDialogOpen}
       />
-    </div>
+    </SidebarProvider>
   )
 }
